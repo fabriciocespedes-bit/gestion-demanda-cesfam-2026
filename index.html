@@ -625,10 +625,10 @@ function renderEsp(){
 // ---------- 4 Bloqueos ----------
 const GRP={
  'Inevitable o normado':['Feriado','Licencia Médica/Reposo Laboral','Lactancia Materna','Fuero Sindical','Vacaciones','Permiso Administrativo'],
- 'Planificable (actividad institucional)':['Ronda Rural','Censo','Capacitación','Actividad De Promoción','Día Del Sector','Consultoria','Taller','Comisión Municipal','Contraloría','Pausa Saludable'],
- 'Reuniones':['Reunión','Reunion de Sector','Reunión de Estamento','Reunión Clínica'],
+ 'Planificable (actividad institucional)':['Ronda Rural','Censo','Capacitación','Actividad De Promoción','Día Del Sector','Consultoria','Taller','Comisión Municipal','Contraloría','Pausa Saludable','Docencia','Trabajo Comunitario','Celebración Día Del (Los) Profesional(Es)'],
+ 'Reuniones':['Reunión','Reunion de Sector','Reunión de Estamento','Reunión Clínica','Reunion de Equipo de Gestor','Coordinacion de Sector'],
  'Revisar (uso interno o sin motivo)':['Trabajo Administrativo','Administrativo','No Informado','Cupo Reservado','Trabajo Estadístico','Aseo y Preparacion de Materiales']};
-const grpOf=m=>{for(const[g,l]of Object.entries(GRP))if(l.includes(m))return g;return 'Revisar (uso interno o sin motivo)';};
+const grpOf=m=>{m=String(m).trim();for(const[g,l]of Object.entries(GRP))if(l.includes(m))return g;return 'Revisar (uso interno o sin motivo)';};
 function renderBloq(rows){
   const b=rows.filter(r=>r[C.est_i]===E_B);const tot=b.reduce((s,r)=>s+r[C.m],0);
   const g=new Map();b.forEach(r=>{const k=DI.mbloq[r[C.mbloq_i]];const o=g.get(k)||{n:0,m:0};o.n+=r[C.n];o.m+=r[C.m];g.set(k,o);});
@@ -761,7 +761,7 @@ function renderIns(){
   const scTop=[...group(all,r=>r[C.instr_i]).entries()].sort((a,b)=>b[1].sc-a[1].sc).slice(0,3);
   const mBlo=[...mm].sort((a,b)=>b[1].bloHh-a[1].bloHh), mOcc=[...mm].sort((a,b)=>a[1].occH-b[1].occH), mNsp=[...mm].sort((a,b)=>b[1].nspE-a[1].nspE);
   const L=[
-   ['Se bloquea el '+pct(T.bloHh,0)+' de las horas programadas',`Entre enero y noviembre se bloquearon ${fmt(T.Bm/60)} h (${fmt(T.B)} cupos, ${pct(T.bloC,0)} de los cupos). De esas horas, ${fmt(rev/60)} h son «trabajo administrativo», «no informado» o «cupo reservado». El mes con más bloqueo fue ${MESES[mBlo[0][0]].toLowerCase()} (${pct(mBlo[0][1].bloHh,0)} de las horas) y el de menos, ${MESES[mBlo[mBlo.length-1][0]].toLowerCase()} (${pct(mBlo[mBlo.length-1][1].bloHh,0)}).`,`Exigir motivo en todo bloqueo, revisar mensualmente los bloqueos administrativos por profesional y fijar un tope por estamento (por ejemplo, 15 % de la jornada).`],
+   ['Se bloquea el '+pct(T.bloHh,0)+' de las horas programadas',`Entre enero y noviembre se bloquearon ${fmt(T.Bm/60)} h (${fmt(T.B)} cupos, ${pct(T.bloC,0)} de los cupos). De esas horas, ${fmt(rev/60)} h (${pct(rev/T.Bm,0)}) están en el grupo «Revisar»: sobre todo «trabajo administrativo», «cupo reservado» y «no informado». El mes con más bloqueo fue ${MESES[mBlo[0][0]].toLowerCase()} (${pct(mBlo[0][1].bloHh,0)} de las horas) y el de menos, ${MESES[mBlo[mBlo.length-1][0]].toLowerCase()} (${pct(mBlo[mBlo.length-1][1].bloHh,0)}).`,`Exigir motivo en todo bloqueo, revisar mensualmente los bloqueos administrativos por profesional y fijar un tope por estamento (por ejemplo, 15 % de la jornada).`],
    ['Cupos ofrecidos que nadie tomó',`Entre enero y noviembre quedaron ${fmt(P.pLib)} cupos habilitados sin paciente (${fmt(P.pLibm/60)} h). El mes de menor ocupación fue ${MESES[mOcc[0][0]].toLowerCase()} (${pct(mOcc[0][1].occH,0)} en horas). Los estamentos con más cupos libres fueron ${libP.map(([k,v])=>`${nm(k)} (${fmt(v.pLib)})`).join(', ')}.`,`Confirmar si esas agendas atienden demanda espontánea (por ejemplo, TENS en procedimientos) y, si no, reconvertir cupos hacia prestaciones con sobrecupo o ofrecerlos por rescate telefónico.`],
    ['No se presentó: entre '+pct(P.nspE,0)+' y '+pct(P.nspA,0),`${fmt(P.pnsp)} pacientes citados no llegaron y otras ${fmt(P.pSc)} citas pasadas quedaron sin cierre. Los NSP más altos: ${nspHi.map(([k,v])=>`${nm(k)} ${pct(v.nspE,0)}`).join(', ')}. El mes con NSP más alto fue ${MESES[mNsp[0][0]].toLowerCase()} (${pct(mNsp[0][1].nspE,0)}).`,`Confirmación activa 48 horas antes (WhatsApp o llamada), lista de espera para reasignar el cupo liberado el mismo día, y cierre diario de citas para que «sin cierre» deje de existir.`],
    (()=>{const gn=group(past,r=>natOf[r[C.tipo_i]]);const e=gn.get(0),p=gn.get(1);const dm=a=>a.C+a.nsp;
