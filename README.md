@@ -6,5 +6,9 @@ Tablero de seguimiento interno del Departamento de Salud Municipal de Pozo Almon
 - **PSR La Tirana** (Rayen, descargado el 13-12-2026): `?m=tirana`
 - **PSR La Huayca** (Rayen, descargado el 13-12-2026): `?m=huayca`
 - **PSR Mamiña** (Rayen, descargado el 13-12-2026): `?m=mamina`
+- **Unidad Rural (3 PSR)**: `?m=rural`
+- **Consolidado comunal (CESFAM + 3 PSR)**: `?m=comunal`
+
+La página de inicio (sin `?m=`) muestra los seis módulos.
 
 Construido desde el reporte Rayen «Cantidad de Cupos por Citas». Solo contiene cifras agregadas: no incluye nombres, RUN ni teléfonos. No reemplaza el corte oficial REM.
