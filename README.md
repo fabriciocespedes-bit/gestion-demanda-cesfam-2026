@@ -8,6 +8,7 @@ Tablero de seguimiento interno del Departamento de Salud Municipal de Pozo Almon
 - **PSR Mamiña** (Rayen, descargado el 13-12-2026): `?m=mamina`
 - **Unidad Rural (3 PSR)**: `?m=rural`
 - **Consolidado comunal (CESFAM + 3 PSR)**: `?m=comunal`
+- **SAR Pozo Almonte**: `?m=sar`, muestra embebido el tablero https://estadisticas-sar.vercel.app/ (pide el PIN del DAS; sus datos no se copian aquí)
 
 La página de inicio (sin `?m=`) muestra los seis módulos.
 
