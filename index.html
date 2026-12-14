@@ -901,19 +901,6 @@ html.movil .side{overflow-y:auto}
 html.movil .side nav{flex:none;overflow:visible}
 html.movil #filtros::before{order:-2}
 
-.od-def{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--text-faint)}
-.od-def b{color:var(--ink)}
-#tOD th,#tOD td{padding:7px 10px;font-size:12.5px;white-space:nowrap}
-#tOD td.r,#tOD th.r{text-align:right;font-variant-numeric:tabular-nums}
-#tOD tr.od-e td{background:var(--s50);font-weight:600;color:var(--ink);cursor:pointer;border-top:1px solid var(--s200)}
-#tOD tr.od-e td:first-child::before{content:'▸';display:inline-block;width:16px;color:var(--inst-500);transition:transform .15s}
-#tOD tr.od-e.open td:first-child::before{transform:rotate(90deg)}
-#tOD tr.od-p td:first-child{padding-left:30px;color:var(--text);white-space:normal;min-width:240px}
-#tOD tr.od-p[hidden]{display:none}
-#tOD tr.od-t td{font-weight:700;color:var(--ink);background:var(--s100)}
-.od-bar{display:flex;height:8px;width:110px;border-radius:4px;overflow:hidden;background:var(--s100);margin-left:auto}
-.od-bar i{display:block;height:100%}
-
 </style>
 </head>
 <body class="tabs">
@@ -1150,13 +1137,6 @@ html.movil #filtros::before{order:-2}
 <section id="prestaciones">
   <div class="sec-h"><span class="num">7</span><h2>Tipos de atención</h2></div>
   <p class="sec-lead">Ocupación alta y sobrecupos señalan demanda insatisfecha; muchos libres o NSP alto, oferta mal ubicada.</p>
-  <div class="card">
-    <div class="card-h"><div><h3>Oferta y demanda por estamento y prestación</h3><p id="odSub"></p></div>
-      <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="qOD" placeholder="Buscar estamento o prestación…" style="font:inherit;font-size:13px;border:1px solid var(--s300);border-radius:6px;padding:5px 8px;width:230px;background:var(--surface);color:var(--ink)"><button class="btn" id="odTodo" type="button">Desplegar todo</button></div></div>
-    <div class="card-b" style="padding-bottom:4px"><div class="od-def"><span><b>Oferta programada</b> todo lo que se puso en agenda</span><span><b>Oferta disponible</b> lo programado menos lo bloqueado</span><span><b>Demanda</b> citas dadas: atendidas, no se presentó y pendientes, incluidos los sobrecupos</span><span><b>Ocupación</b> demanda ÷ oferta disponible</span></div></div>
-    <div class="scroll-x" style="max-height:640px;overflow-y:auto"><table id="tOD" style="min-width:980px"></table></div>
-    <div class="card-b" style="padding-top:8px"><p class="small muted" style="margin:0">Clic en un estamento para ver sus prestaciones. La planilla de Rayen solo registra la demanda que consiguió cita: no hay registro de quien pidió hora y no la obtuvo, así que la demanda real puede ser mayor, sobre todo donde la ocupación pasa de 90 % o hay sobrecupos.</p></div>
-  </div>
   <div class="card">
     <div class="card-h"><div><h3>Indicadores por tipo de atención</h3><p id="presSub"></p></div>
       <input id="qTipo" class="no-print" placeholder="Buscar tipo de atención…" style="font:inherit;font-size:13px;border:1px solid var(--s300);border-radius:6px;padding:5px 8px;width:240px"></div>
@@ -1627,26 +1607,6 @@ function renderTipo(rows){
 }
 document.getElementById('qTipo').oninput=()=>renderTipo(D.rows.filter(r=>match(r)));
 
-// ---------- 7b Oferta y demanda por estamento y prestación ----------
-const odOpen=new Set();let odTodo=false;
-function renderOD(rows){
-  const q=document.getElementById('qOD').value.trim().toLowerCase(),h=UH();
-  const v=a=>({prog:h?a.m/60:a.n,blo:h?a.Bm/60:a.B,disp:h?a.habm/60:a.hab,dem:h?(a.Cm+a.nspm)/60:a.C+a.nsp,lib:h?a.libm/60:a.lib,sc:a.sc,aten:a.pAten,occ:a.occ,hab:a.hab});
-  const ge=group(rows,r=>r[C.instr_i]),gp=group(rows,r=>r[C.instr_i]+'|'+r[C.tipo_i]);
-  const est=[...ge.entries()].map(([k,a])=>({k,name:DI.instr[k],...v(a),hijos:[...gp.entries()].filter(([kk])=>+kk.split('|')[0]===k).map(([kk,b])=>({name:DI.tipo[+kk.split('|')[1]],...v(b)})).sort((x,y)=>y.disp-x.disp||y.prog-x.prog)})).sort((x,y)=>y.disp-x.disp||y.prog-x.prog);
-  const vis=est.map(e=>{const m=!q||e.name.toLowerCase().includes(q);const hs=m?e.hijos:e.hijos.filter(c=>c.name.toLowerCase().includes(q));return {...e,hijos:hs,ok:m||hs.length};}).filter(e=>e.ok);
-  const T=total(rows),t=v(T);const u=h?' h':'';
-  const bar=a=>{const tt=a.disp||1;return `<div class="od-bar" title="Demanda ${fmt(a.dem)} · libres ${fmt(a.lib)}"><i style="width:${Math.min(100,a.dem/tt*100)}%;background:var(--c-cit)"></i><i style="width:${a.lib/tt*100}%;background:var(--c-lib)"></i></div>`;};
-  const celdas=a=>`<td class="r">${fmt(a.prog)}</td><td class="r">${fmt(a.blo)}</td><td class="r"><b>${fmt(a.disp)}</b></td><td class="r"><b>${fmt(a.dem)}</b></td><td class="r">${a.sc?fmt(a.sc):'<span class="muted">—</span>'}</td><td class="r">${fmt(a.aten)}</td><td class="r">${fmt(a.lib)}</td><td class="r">${semBadge('occ',a.occ,a.hab,pct(a.occ,0))}</td><td>${bar(a)}</td>`;
-  const abierto=e=>odTodo||odOpen.has(e.k)||(q&&e.hijos.length&&!e.name.toLowerCase().includes(q));
-  document.getElementById('tOD').innerHTML=`<thead><tr><th>Estamento / prestación</th><th class="r">Oferta<br>programada</th><th class="r">Bloqueada</th><th class="r">Oferta<br>disponible</th><th class="r">Demanda<br>(citas)</th><th class="r">Sobre-<br>cupos</th><th class="r">Atendidas<br>(cupos)</th><th class="r">Libres</th><th class="r">Ocupación</th><th class="r">Demanda vs libres</th></tr></thead><tbody>${vis.map(e=>`<tr class="od-e ${abierto(e)?'open':''}" data-k="${e.k}"><td>${esc(e.name)} <span class="muted" style="font-weight:400">· ${e.hijos.length} prestaciones</span></td>${celdas(e)}</tr>`+e.hijos.map(c=>`<tr class="od-p" data-p="${e.k}" ${abierto(e)?'':'hidden'}><td>${esc(c.name)}</td>${celdas(c)}</tr>`).join('')).join('')}<tr class="od-t"><td>Total</td>${celdas(t)}</tr></tbody>`;
-  document.querySelectorAll('#tOD tr.od-e').forEach(tr=>tr.onclick=()=>{const k=+tr.dataset.k;odOpen.has(k)?odOpen.delete(k):odOpen.add(k);const on=odOpen.has(k);tr.classList.toggle('open',on);document.querySelectorAll(`#tOD tr.od-p[data-p="${k}"]`).forEach(x=>x.hidden=!on);});
-  document.getElementById('odTodo').textContent=odTodo?'Plegar todo':'Desplegar todo';
-  document.getElementById('odSub').textContent=`${vis.length} estamentos · ${perTxt()} · oferta, demanda y libres en ${UN()}; sobrecupos y atendidas en cupos`;
-}
-document.getElementById('qOD').oninput=()=>renderOD(D.rows.filter(r=>match(r)));
-document.getElementById('odTodo').onclick=()=>{odTodo=!odTodo;if(!odTodo)odOpen.clear();renderOD(D.rows.filter(r=>match(r)));};
-
 // ---------- 8 Pacientes ----------
 function renderPac(rows){
   const cit=rows.filter(r=>r[C.est_i]===E_C);
@@ -1793,7 +1753,7 @@ function render(){
   {const t=perTxt();document.getElementById('perPill').textContent=t[0].toUpperCase()+t.slice(1);}
   if(!t.n){document.getElementById('kpis').innerHTML='<div class="empty">No hay cupos para esta combinación de filtros.</div>';}
   else renderKPIs(rows,t);
-  renderFlow(t);renderEstab();renderEst();renderEsp();renderBloq(rows);renderDia();renderHeat(rows);renderMes();renderTipo(rows);renderOD(rows);renderPac(rows);renderPacStatic();
+  renderFlow(t);renderEstab();renderEst();renderEsp();renderBloq(rows);renderDia();renderHeat(rows);renderMes();renderTipo(rows);renderPac(rows);renderPacStatic();
 }
 // pestañas: una sección a la vez (al imprimir salen todas)
 const navLinks=[...document.querySelectorAll('#nav a')];
