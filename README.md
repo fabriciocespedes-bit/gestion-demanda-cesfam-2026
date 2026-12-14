@@ -4,5 +4,6 @@ Tablero de seguimiento interno del Departamento de Salud Municipal de Pozo Almon
 
 - **CESFAM Pozo Almonte** (Rayen, descargado el 03-12-2026)
 - **PSR La Tirana** (Rayen, descargado el 13-12-2026): `?m=tirana`
+- **PSR La Huayca** (Rayen, descargado el 13-12-2026): `?m=huayca`
 
 Construido desde el reporte Rayen «Cantidad de Cupos por Citas». Solo contiene cifras agregadas: no incluye nombres, RUN ni teléfonos. No reemplaza el corte oficial REM.
